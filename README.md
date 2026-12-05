@@ -1,1 +1,69 @@
-# ptwa
+# Agente de IA para WhatsApp — OpenWA + Mistral
+
+Arquitetura:
+
+```
+WhatsApp ⇄ [OpenWA (ghcr.io/rmyndharis/openwa)] ⇄ webhook ⇄ [este agente] ⇄ [Mistral API]
+```
+
+O agente recebe `message.received` do OpenWA, gera a resposta com o modelo Mistral
+e envia de volta pela REST API do OpenWA.
+
+## Como usar
+
+```bash
+cp .env.example .env      # preencha as duas chaves
+
+docker compose up -d
+
+# pegue a chave de admin gerada pelo OpenWA no primeiro boot
+docker exec $(docker ps -qf name=openwa-api) cat /app/data/.api-key
+```
+
+1. Abra `http://localhost:2785`, escaneie o QR e conecte um número dedicado.
+2. Cadastre o webhook apontando para o agente:
+
+```bash
+curl -X POST http://localhost:2785/api/sessions/{sessionId}/webhooks \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $OPENWA_API_KEY" \
+  -d '{
+    "url": "http://agent:8090/webhook",
+    "events": ["message.received"],
+    "secret": "valor-de-OPENWA_WEBHOOK_SECRET"
+  }'
+```
+
+3. Envie uma mensagem para o número conectado — o agente responde.
+
+## Limites de escopo
+
+- `AGENT_CHATS`: allowlist de chats (grupos/contatos) que o agente pode atender.
+- `AGENT_SESSIONS`: allowlist de sessões.
+- `AGENT_SYSTEM_PROMPT`: personalize o comportamento do assistente.
+
+## Alternativa: agente via MCP (Claude Code, Cursor)
+
+O OpenWA expõe ferramentas MCP em `POST /mcp`. Para deixar um cliente MCP
+(e.g. Claude Code) operar o WhatsApp diretamente, ative `MCP_ENABLED=true`
+no serviço `openwa-api` e use este `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "openwa": {
+      "type": "http",
+      "url": "http://localhost:2785/mcp",
+      "headers": { "X-API-Key": "SUA_CHAVE" }
+    }
+  }
+}
+```
+
+Prefira uma chave **operador com escopo de sessão/chat** em vez da chave admin.
+
+## Aviso
+
+Cliente não oficial: use um número dedicado, aqueça o número antes de
+automatizar e evite disparo em massa. Para uso comercial regulado, use a
+API oficial WhatsApp Cloud da Meta.

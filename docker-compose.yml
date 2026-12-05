@@ -1,0 +1,29 @@
+services:
+  openwa-api:
+    image: ghcr.io/rmyndharis/openwa:latest
+    restart: unless-stopped
+    ports:
+      - "2785:2785"
+    volumes:
+      - openwa-data:/app/data
+    environment:
+      - ENABLE_SWAGGER=true
+
+  agent:
+    build: ./agent
+    restart: unless-stopped
+    depends_on:
+      - openwa-api
+    environment:
+      - OPENWA_URL=http://openwa-api:2785
+      - OPENWA_API_KEY=${OPENWA_API_KEY:?defina OPENWA_API_KEY no .env}
+      - OPENWA_WEBHOOK_SECRET=${OPENWA_WEBHOOK_SECRET:-}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY:?defina MISTRAL_API_KEY no .env}
+      - LLM_MODEL=${LLM_MODEL:-mistral-small-latest}
+      - AGENT_SESSIONS=${AGENT_SESSIONS:-}
+      - AGENT_CHATS=${AGENT_CHATS:-}
+    ports:
+      - "8090:8090"
+
+volumes:
+  openwa-data:
