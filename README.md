@@ -12,6 +12,14 @@ e envia de volta pela REST API do OpenWA.
 ## Como usar
 
 ```bash
+./setup.sh              # cria o .env e pede a MISTRAL_API_KEY
+nano .env               # preencha MISTRAL_API_KEY
+./setup.sh              # sobe tudo, extrai a chave do OpenWA e orienta o resto
+```
+
+Ou manualmente:
+
+```bash
 cp .env.example .env      # preencha as duas chaves
 
 docker compose up -d
