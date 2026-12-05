@@ -7,8 +7,8 @@ const config = {
   apiKey: process.env.OPENWA_API_KEY || readApiKey(),
   webhookSecret: process.env.OPENWA_WEBHOOK_SECRET || "",
   apiKey: process.env.LLM_API_KEY || process.env.MISTRAL_API_KEY || "",
-  llmBaseUrl: (process.env.LLM_BASE_URL || "https://ai-gateway.vercel.sh").replace(/\/$/, ""),
-  model: process.env.LLM_MODEL || "moonshotai/kimi-k2.5",
+  llmBaseUrl: (process.env.LLM_BASE_URL || "https://openrouter.ai/api").replace(/\/$/, ""),
+  model: process.env.LLM_MODEL || "google/gemma-4-31b-it:free",
   systemPrompt:
     process.env.AGENT_SYSTEM_PROMPT ||
     "Você é um assistente de atendimento pelo WhatsApp. Responda de forma breve, cordial e útil. Use no máximo 3 frases.",

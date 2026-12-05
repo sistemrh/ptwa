@@ -1,20 +1,21 @@
-# Agente de IA para WhatsApp — OpenWA + Vercel AI Gateway
+# Agente de IA para WhatsApp — OpenWA + OpenRouter
 
 Arquitetura:
 
 ```
-WhatsApp ⇄ [OpenWA (ghcr.io/rmyndharis/openwa)] ⇄ webhook ⇄ [este agente] ⇄ [Vercel AI Gateway]
+WhatsApp ⇄ [OpenWA (ghcr.io/rmyndharis/openwa)] ⇄ webhook ⇄ [este agente] ⇄ [OpenRouter]
 ```
 
 O agente recebe `message.received` do OpenWA, gera a resposta com um modelo do
-Vercel AI Gateway (500+ modelos, formato OpenAI) e envia de volta pela REST API
-do OpenWA. Qualquer API compatível com OpenAI funciona via `LLM_BASE_URL`/`LLM_MODEL`.
+OpenRouter (400+ modelos, formato OpenAI, com opções gratuitas `:free`) e envia
+de volta pela REST API do OpenWA. Qualquer API compatível com OpenAI funciona
+via `LLM_BASE_URL`/`LLM_MODEL`.
 
 ## Como usar
 
 ```bash
 ./setup.sh              # cria o .env e pede a LLM_API_KEY
-nano .env               # preencha LLM_API_KEY (chave vck_ do Vercel AI Gateway)
+nano .env               # preencha LLM_API_KEY (chave sk-or-v1- do OpenRouter)
 ./setup.sh              # sobe tudo, extrai a chave do OpenWA e orienta o resto
 ```
 
