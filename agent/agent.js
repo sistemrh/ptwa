@@ -7,6 +7,7 @@ const config = {
   apiKey: process.env.OPENWA_API_KEY || readApiKey(),
   webhookSecret: process.env.OPENWA_WEBHOOK_SECRET || "",
   mistralApiKey: process.env.MISTRAL_API_KEY || "",
+  llmBaseUrl: (process.env.LLM_BASE_URL || "https://api.mistral.ai").replace(/\/$/, ""),
   model: process.env.LLM_MODEL || "mistral-small-latest",
   systemPrompt:
     process.env.AGENT_SYSTEM_PROMPT ||
@@ -40,7 +41,7 @@ function verifyHmac(rawBody, signature, secret) {
 }
 
 async function callLlm(history) {
-  const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+  const res = await fetch(`${config.llmBaseUrl}/v1/chat/completions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
