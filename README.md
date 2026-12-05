@@ -52,6 +52,16 @@ curl -X POST http://localhost:2785/api/sessions/{sessionId}/webhooks \
 - `AGENT_SESSIONS`: allowlist de sessões.
 - `AGENT_SYSTEM_PROMPT`: personalize o comportamento do assistente.
 
+## App Android (APK)
+
+O workflow **Android APK** (`.github/workflows/android.yml`) gera automaticamente
+um app-cliente que abre o dashboard do gateway no WebView do Android. Baixe o
+`app-debug.apk` em **Actions → Android APK → artifacts → ptwa-debug-apk**.
+
+No primeiro uso, digite a URL do gateway (ex.: `http://192.168.0.10:2785`).
+O APK é de teste (assinatura debug, sem Play Store). O gateway precisa estar
+hospedado em algum endereço que o celular alcance.
+
 ## Alternativa: agente via MCP (Claude Code, Cursor)
 
 O OpenWA expõe ferramentas MCP em `POST /mcp`. Para deixar um cliente MCP
