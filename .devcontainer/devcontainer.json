@@ -1,0 +1,13 @@
+{
+  "name": "ptwa-agent",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [2785],
+  "portsAttributes": {
+    "2785": { "label": "OpenWA Dashboard", "onAutoForward": "openBrowser" }
+  },
+  "postCreateCommand": "bash scripts/codespace-setup.sh",
+  "postStartCommand": "bash scripts/codespace-setup.sh"
+}
