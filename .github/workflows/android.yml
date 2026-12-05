@@ -23,7 +23,13 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ok=0
+          for i in 1 2 3 4 5; do
+            if ./gradlew assembleDebug --no-daemon; then ok=1; break; fi
+            echo "tentativa $i falhou, aguardando antes de retry (429 do Maven Central e comum)"
+            sleep 45
+          done
+          [ "$ok" = 1 ] || { echo "build falhou apos 5 tentativas"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
