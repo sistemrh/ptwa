@@ -8,7 +8,7 @@ const config = {
   webhookSecret: process.env.OPENWA_WEBHOOK_SECRET || "",
   apiKey: process.env.LLM_API_KEY || process.env.MISTRAL_API_KEY || "",
   llmBaseUrl: (process.env.LLM_BASE_URL || "https://openrouter.ai/api").replace(/\/$/, ""),
-  model: process.env.LLM_MODEL || "google/gemma-4-31b-it:free",
+  model: process.env.LLM_MODEL || "baidu/ernie-5.5-flash-preview:free",
   systemPrompt:
     process.env.AGENT_SYSTEM_PROMPT ||
     "Você é um assistente de atendimento pelo WhatsApp. Responda de forma breve, cordial e útil. Use no máximo 3 frases.",
@@ -57,7 +57,12 @@ async function callLlm(history) {
     throw new Error(`LLM API ${res.status}: ${await res.text()}`);
   }
   const data = await res.json();
-  return data.choices[0].message.content.trim();
+  const message = data.choices?.[0]?.message;
+  const content = message?.content ?? message?.reasoning ?? "";
+  if (!content.trim()) {
+    throw new Error(`LLM API: resposta vazia (${data.model ?? config.model})`);
+  }
+  return content.trim();
 }
 
 async function sendText(sessionId, chatId, text) {

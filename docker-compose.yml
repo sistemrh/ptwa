@@ -20,7 +20,7 @@ services:
       - OPENWA_WEBHOOK_SECRET=${OPENWA_WEBHOOK_SECRET:-}
       - LLM_API_KEY=${LLM_API_KEY:?defina LLM_API_KEY no .env}
       - LLM_BASE_URL=${LLM_BASE_URL:-https://openrouter.ai/api}
-      - LLM_MODEL=${LLM_MODEL:-google/gemma-4-31b-it:free}
+      - LLM_MODEL=${LLM_MODEL:-baidu/ernie-5.5-flash-preview:free}
       - AGENT_SESSIONS=${AGENT_SESSIONS:-}
       - AGENT_CHATS=${AGENT_CHATS:-}
     ports:
