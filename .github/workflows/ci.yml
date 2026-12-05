@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax check (agent.js, external-agent.mjs)
+        run: |
+          node --check agent/agent.js
+          node --check examples/external-agent.mjs
+
+      - name: Validate docker-compose.yml
+        env:
+          OPENWA_API_KEY: ci-dummy
+          MISTRAL_API_KEY: ci-dummy
+        run: docker compose config >/dev/null
