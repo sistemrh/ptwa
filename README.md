@@ -1,20 +1,20 @@
-# Agente de IA para WhatsApp — OpenWA + Kimi (Moonshot AI)
+# Agente de IA para WhatsApp — OpenWA + Vercel AI Gateway
 
 Arquitetura:
 
 ```
-WhatsApp ⇄ [OpenWA (ghcr.io/rmyndharis/openwa)] ⇄ webhook ⇄ [este agente] ⇄ [Kimi API]
+WhatsApp ⇄ [OpenWA (ghcr.io/rmyndharis/openwa)] ⇄ webhook ⇄ [este agente] ⇄ [Vercel AI Gateway]
 ```
 
-O agente recebe `message.received` do OpenWA, gera a resposta com o modelo Kimi
-e envia de volta pela REST API do OpenWA. Qualquer API compatível com OpenAI
-funciona via `LLM_BASE_URL`/`LLM_MODEL`.
+O agente recebe `message.received` do OpenWA, gera a resposta com um modelo do
+Vercel AI Gateway (500+ modelos, formato OpenAI) e envia de volta pela REST API
+do OpenWA. Qualquer API compatível com OpenAI funciona via `LLM_BASE_URL`/`LLM_MODEL`.
 
 ## Como usar
 
 ```bash
 ./setup.sh              # cria o .env e pede a LLM_API_KEY
-nano .env               # preencha LLM_API_KEY (chave Kimi em platform.kimi.ai)
+nano .env               # preencha LLM_API_KEY (chave vck_ do Vercel AI Gateway)
 ./setup.sh              # sobe tudo, extrai a chave do OpenWA e orienta o resto
 ```
 
