@@ -23,5 +23,5 @@ jobs:
       - name: Validate docker-compose.yml
         env:
           OPENWA_API_KEY: ci-dummy
-          MISTRAL_API_KEY: ci-dummy
+          LLM_API_KEY: ci-dummy
         run: docker compose config >/dev/null
