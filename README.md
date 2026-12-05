@@ -1,19 +1,20 @@
-# Agente de IA para WhatsApp — OpenWA + Mistral
+# Agente de IA para WhatsApp — OpenWA + Kimi (Moonshot AI)
 
 Arquitetura:
 
 ```
-WhatsApp ⇄ [OpenWA (ghcr.io/rmyndharis/openwa)] ⇄ webhook ⇄ [este agente] ⇄ [Mistral API]
+WhatsApp ⇄ [OpenWA (ghcr.io/rmyndharis/openwa)] ⇄ webhook ⇄ [este agente] ⇄ [Kimi API]
 ```
 
-O agente recebe `message.received` do OpenWA, gera a resposta com o modelo Mistral
-e envia de volta pela REST API do OpenWA.
+O agente recebe `message.received` do OpenWA, gera a resposta com o modelo Kimi
+e envia de volta pela REST API do OpenWA. Qualquer API compatível com OpenAI
+funciona via `LLM_BASE_URL`/`LLM_MODEL`.
 
 ## Como usar
 
 ```bash
-./setup.sh              # cria o .env e pede a MISTRAL_API_KEY
-nano .env               # preencha MISTRAL_API_KEY
+./setup.sh              # cria o .env e pede a LLM_API_KEY
+nano .env               # preencha LLM_API_KEY (chave Kimi em platform.kimi.ai)
 ./setup.sh              # sobe tudo, extrai a chave do OpenWA e orienta o resto
 ```
 

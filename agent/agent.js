@@ -6,9 +6,9 @@ const config = {
   openwaUrl: process.env.OPENWA_URL || "http://openwa-api:2785",
   apiKey: process.env.OPENWA_API_KEY || readApiKey(),
   webhookSecret: process.env.OPENWA_WEBHOOK_SECRET || "",
-  mistralApiKey: process.env.MISTRAL_API_KEY || "",
-  llmBaseUrl: (process.env.LLM_BASE_URL || "https://api.mistral.ai").replace(/\/$/, ""),
-  model: process.env.LLM_MODEL || "mistral-small-latest",
+  apiKey: process.env.LLM_API_KEY || process.env.MISTRAL_API_KEY || "",
+  llmBaseUrl: (process.env.LLM_BASE_URL || "https://api.moonshot.ai").replace(/\/$/, ""),
+  model: process.env.LLM_MODEL || "kimi-k3",
   systemPrompt:
     process.env.AGENT_SYSTEM_PROMPT ||
     "Você é um assistente de atendimento pelo WhatsApp. Responda de forma breve, cordial e útil. Use no máximo 3 frases.",
@@ -45,7 +45,7 @@ async function callLlm(history) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${config.mistralApiKey}`,
+      Authorization: `Bearer ${config.apiKey}`,
     },
     body: JSON.stringify({
       model: config.model,
@@ -54,7 +54,7 @@ async function callLlm(history) {
     }),
   });
   if (!res.ok) {
-    throw new Error(`Mistral API ${res.status}: ${await res.text()}`);
+    throw new Error(`LLM API ${res.status}: ${await res.text()}`);
   }
   const data = await res.json();
   return data.choices[0].message.content.trim();
@@ -143,5 +143,5 @@ const server = http.createServer(async (req, res) => {
 server.listen(config.port, () => {
   console.log(`agente OpenWA ouvindo na porta ${config.port}`);
   if (!config.apiKey) console.warn("AVISO: OPENWA_API_KEY nao definida");
-  if (!config.mistralApiKey) console.warn("AVISO: MISTRAL_API_KEY nao definida");
+  if (!config.apiKey) console.warn("AVISO: LLM_API_KEY nao definida");
 });

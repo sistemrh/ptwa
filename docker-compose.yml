@@ -18,8 +18,9 @@ services:
       - OPENWA_URL=http://openwa-api:2785
       - OPENWA_API_KEY=${OPENWA_API_KEY:?defina OPENWA_API_KEY no .env}
       - OPENWA_WEBHOOK_SECRET=${OPENWA_WEBHOOK_SECRET:-}
-      - MISTRAL_API_KEY=${MISTRAL_API_KEY:?defina MISTRAL_API_KEY no .env}
-      - LLM_MODEL=${LLM_MODEL:-mistral-small-latest}
+      - LLM_API_KEY=${LLM_API_KEY:?defina LLM_API_KEY no .env}
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.moonshot.ai}
+      - LLM_MODEL=${LLM_MODEL:-kimi-k3}
       - AGENT_SESSIONS=${AGENT_SESSIONS:-}
       - AGENT_CHATS=${AGENT_CHATS:-}
     ports:

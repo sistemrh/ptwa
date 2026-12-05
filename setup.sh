@@ -5,14 +5,14 @@ cd "$(dirname "$0")"
 
 if [[ ! -f .env ]]; then
   cp .env.example .env
-  echo "==> .env criado. Preencha MISTRAL_API_KEY antes de continuar:"
+  echo "==> .env criado. Preencha LLM_API_KEY antes de continuar:"
   echo "    nano .env"
   echo "    ./setup.sh"
   exit 0
 fi
 
-if grep -q "sua-chave-da-mistral" .env; then
-  echo "!! Edite .env e defina MISTRAL_API_KEY antes de rodar novamente."
+if grep -q "sua-chave-kimi-moonshot" .env; then
+  echo "!! Edite .env e defina LLM_API_KEY antes de rodar novamente."
   exit 1
 fi
 
