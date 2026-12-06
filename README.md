@@ -46,6 +46,12 @@ curl -X POST http://localhost:2785/api/sessions/{sessionId}/webhooks \
 
 3. Envie uma mensagem para o número conectado — o agente responde.
 
+## Teste rápido (sem WhatsApp pareado)
+
+```bash
+bash scripts/test.sh     # valida agente + gateway + chave do LLM em ~10s
+```
+
 ## Limites de escopo
 
 - `AGENT_CHATS`: allowlist de chats (grupos/contatos) que o agente pode atender.

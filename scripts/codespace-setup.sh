@@ -23,7 +23,7 @@ if [ -n "${API_KEY:-}" ] && [ -n "${CODESPACE_NAME:-}" ]; then
     -d '{"name": "meu-bot"}' >/dev/null 2>&1 || true
   echo "✅ Gateway no ar. Dashboard (porta pública): https://$CODESPACE_NAME-2785.app.github.dev"
   echo "   Chave admin: $API_KEY"
-  echo "   Próximo: pareie o WhatsApp (QR ou código) e cadastre o webhook:"
+  echo "   Próximo: pareie o WhatsApp (QR) e valide com: bash scripts/test.sh"
   echo "   curl -X POST http://localhost:2785/api/sessions/\$(curl -s http://localhost:2785/api/sessions -H \"X-API-Key: $API_KEY\" | head -c 200)/webhooks ..."
 else
   echo "⚠️  Codespace fora do GitHub CLI ou gateway não subiu; rode 'docker compose up -d' e veja os logs."
