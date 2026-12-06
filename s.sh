@@ -41,6 +41,8 @@ else
 fi
 
 URL="https://${CODESPACE_NAME:-SEU-CODESPACE}-2785.app.github.dev"
+echo "$API_KEY" > CHAVE-ADMIN.txt
+echo "$URL" > DASHBOARD-URL.txt
 echo ""
 echo "================================================"
 echo " DASHBOARD: $URL"
