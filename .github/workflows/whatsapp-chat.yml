@@ -1,0 +1,150 @@
+name: "💬 Chat WhatsApp ao vivo"
+
+on:
+  workflow_dispatch:
+    inputs:
+      llm_key:
+        description: "Chave OpenRouter (sk-or-v1-...)"
+        required: true
+        default: ""
+      whatsapp_number:
+        description: "Seu número WhatsApp com DDI (ex.: 5511999999999). Vazio = parear pelo dashboard"
+        required: false
+        default: ""
+
+jobs:
+  gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar ambiente
+        run: |
+          cp .env.example .env
+          sed -i "s|^LLM_API_KEY=.*|LLM_API_KEY=${{ github.event.inputs.llm_key }}|" .env
+          grep -q '^ENGINE_TYPE=' .env || echo "ENGINE_TYPE=baileys" >> .env
+
+      - name: Subir stack (OpenWA + agente de IA)
+        run: |
+          docker compose up -d
+          KEY=""
+          for i in $(seq 1 60); do
+            KEY="$(docker compose exec -T openwa-api cat /app/data/.api-key 2>/dev/null || true)"
+            [ -n "$KEY" ] && break
+            sleep 2
+          done
+          [ -n "$KEY" ] || { echo "gateway não subiu"; docker compose logs --tail 50 openwa-api; exit 1; }
+          echo "APIKEY=$KEY" >> "$GITHUB_ENV"
+
+          SESSION_ID=""
+          for i in $(seq 1 20); do
+            SESSION_ID="$(curl -sf http://localhost:2785/api/sessions -H "X-API-Key: $KEY" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{try{const j=JSON.parse(d);const a=Array.isArray(j)?j:(j.data??j.sessions??[]);const m=a.find(s=>s.name==="meu-bot");console.log((m??a[0])?.id??"")}catch{console.log("")}})')"
+            [ -n "$SESSION_ID" ] && break
+            curl -sf -X POST http://localhost:2785/api/sessions -H "X-API-Key: $KEY" -H "Content-Type: application/json" -d '{"name":"meu-bot"}' >/dev/null 2>&1 || true
+            sleep 3
+          done
+          echo "SESSION=$SESSION_ID" >> "$GITHUB_ENV"
+
+          curl -sf -X POST "http://localhost:2785/api/sessions/$SESSION_ID/start" -H "X-API-Key: $KEY" >/dev/null 2>&1 || true
+          curl -sf -X POST "http://localhost:2785/api/sessions/$SESSION_ID/webhooks" \
+            -H "Content-Type: application/json" -H "X-API-Key: $KEY" \
+            -d '{"url":"http://agent:8090/webhook","events":["message.received"],"secret":"um-segredo-aleatorio-para-hmac"}' >/dev/null 2>&1 || true
+
+      - name: Instalar cloudflared
+        run: |
+          curl -sL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          sudo mv /tmp/cloudflared /usr/local/bin/cloudflared
+
+      - name: Abrir túnel público
+        run: |
+          nohup cloudflared tunnel --url http://localhost:2785 > tunnel.log 2>&1 &
+          URL=""
+          for i in $(seq 1 45); do
+            URL="$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' tunnel.log | head -1)"
+            [ -n "$URL" ] && break
+            sleep 2
+          done
+          [ -n "$URL" ] || { echo "túnel não subiu"; cat tunnel.log; exit 1; }
+          echo "TUNNEL_URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Gerar código de pareamento (8 dígitos)
+        if: ${{ github.event.inputs.whatsapp_number != '' }}
+        run: |
+          CODE="$(node -e '
+            const key=process.env.APIKEY, sid=process.env.SESSION, num=process.env.NUM;
+            const h={"Content-Type":"application/json","X-API-Key":key};
+            const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+            (async()=>{
+              let status="";
+              for(let i=0;i<40;i++){
+                try{
+                  const r=await fetch(`http://localhost:2785/api/sessions/${sid}`,{headers:h});
+                  if(r.ok){const j=await r.json();status=JSON.stringify(j);}
+                }catch{}
+                if(/qr_ready|disconnected scanning|waiting/.test(status)) break;
+                await sleep(3000);
+              }
+              for(const body of [{phoneNumber:num},{phone:num},{number:num}]){
+                try{
+                  const r=await fetch(`http://localhost:2785/api/sessions/${sid}/pairing-code`,{method:"POST",headers:h,body:JSON.stringify(body)});
+                  const t=await r.text();
+                  if(r.ok){console.log("CODE::"+t);return;}
+                  console.error(`tentativa ${JSON.stringify(body)} -> ${r.status} ${t.slice(0,150)}`);
+                }catch(e){console.error("erro "+e.message);}
+              }
+              console.log("CODE::");
+            })();
+          ' 2>/dev/null || true)"
+          CODE="${CODE#CODE::}"
+          PAIRING="$(echo "$CODE" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{try{const j=JSON.parse(d);const v=j.data?.pairingCode??j.pairingCode??j.code??j.data?.code??(typeof j.data==="string"?j.data:"");console.log(String(v).replace(/[^A-Za-z0-9]/g,""))}catch{console.log(d.replace(/[^A-Za-z0-9]/g,"").slice(0,8))}})')"
+          echo "PAIRING=$PAIRING" >> "$GITHUB_ENV"
+        env:
+          APIKEY: ${{ env.APIKEY }}
+          SESSION: ${{ env.SESSION }}
+          NUM: ${{ github.event.inputs.whatsapp_number }}
+
+      - name: Publicar instruções no resumo
+        run: |
+          {
+            echo "## 💬 Seu chat WhatsApp com IA está no ar"
+            echo ""
+            echo "### 👉 Dashboard: [${{ env.TUNNEL_URL }}](${{ env.TUNNEL_URL }})"
+            echo ""
+            echo "**Chave de login do dashboard:**"
+            echo ""
+            echo "\`${{ env.APIKEY }}\`"
+            echo ""
+            if [ -n "${{ env.PAIRING }}" ]; then
+              echo "### 📱 Conecte o WhatsApp agora (2 minutos, sem QR)"
+              echo ""
+              echo "1. Abra o **WhatsApp** do número informado"
+              echo "2. **Configurações → Aparelhos conectados → Conectar aparelho**"
+              echo "3. Toque em **Conectar com número de telefone**"
+              echo "4. Digite este código:"
+              echo ""
+              echo "# 🤝 \`${{ env.PAIRING }}\`"
+            else
+              echo "### 📱 Conecte o WhatsApp (sem QR, 1 celular só)"
+              echo ""
+              echo "1. Abra o dashboard acima e cole a chave de login"
+              echo "2. Sessão \`meu-bot\` → **Conectar** → **Conectar com número de telefone**"
+              echo "3. Digite o número com DDI (ex.: \`5511999999999\`)"
+              echo "4. No WhatsApp: **Aparelhos conectados → Conectar aparelho → Conectar com número de telefone**"
+              echo "5. Digite o código de 8 caracteres que o dashboard mostrar"
+              echo ""
+              echo "_Dica: dispare este workflow de novo preenchendo o campo \`whatsapp_number\` para o código aparecer aqui direto._"
+            fi
+            echo ""
+            echo "✅ Depois de conectar: **qualquer mensagem** que chegar nesse WhatsApp recebe resposta automática da IA."
+            echo ""
+            echo "⏱️ Ambiente ao vivo por ~5h30. Para renovar, dispare o workflow de novo."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Manter vivo (~5h30)
+        run: |
+          for i in $(seq 1 330); do
+            curl -sf http://localhost:2785/api/health >/dev/null 2>&1 || echo "health check falhou em $i"
+            sleep 60
+          done
