@@ -6,7 +6,7 @@ const config = {
   openwaUrl: process.env.OPENWA_URL || "http://openwa-api:2785",
   apiKey: process.env.OPENWA_API_KEY || readApiKey(),
   webhookSecret: process.env.OPENWA_WEBHOOK_SECRET || "",
-  apiKey: process.env.LLM_API_KEY || process.env.MISTRAL_API_KEY || "",
+  llmApiKey: process.env.LLM_API_KEY || process.env.MISTRAL_API_KEY || "",
   llmBaseUrl: (process.env.LLM_BASE_URL || "https://openrouter.ai/api").replace(/\/$/, ""),
   model: process.env.LLM_MODEL || "baidu/ernie-5.5-flash-preview:free",
   systemPrompt:
@@ -45,7 +45,7 @@ async function callLlm(history) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${config.apiKey}`,
+      Authorization: `Bearer ${config.llmApiKey}`,
     },
     body: JSON.stringify({
       model: config.model,
@@ -148,5 +148,5 @@ const server = http.createServer(async (req, res) => {
 server.listen(config.port, () => {
   console.log(`agente OpenWA ouvindo na porta ${config.port}`);
   if (!config.apiKey) console.warn("AVISO: OPENWA_API_KEY nao definida");
-  if (!config.apiKey) console.warn("AVISO: LLM_API_KEY nao definida");
+  if (!config.llmApiKey) console.warn("AVISO: LLM_API_KEY nao definida");
 });
